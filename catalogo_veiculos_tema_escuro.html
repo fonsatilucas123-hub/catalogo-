@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Flavinho Veículos</title>
+<style>
+:root{--bg:#101114;--card:#1b1d22;--ink:#f2f3f5;--muted:#a3a8b3;--line:#343840;--accent:#c4c8ce;--accent2:#e0e3e7;--danger:#ff7777;--shadow:0 8px 24px rgba(0,0,0,.28)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#111827;color:#fff;padding:25px 18px 22px} .wrap{max-width:760px;margin:auto}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:13px;background:#34383f;display:grid;place-items:center;font-size:22px}
+h1{font-size:21px;margin:0;font-weight:800;letter-spacing:.1px}.sub{color:#c1cad7;font-size:12px;margin-top:3px}
+main{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+.topline{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 12px}.count{font-size:13px;color:var(--muted)}
+.searchbox{position:relative;margin-bottom:14px}.searchbox span{position:absolute;left:14px;top:12px;color:#7b8493;font-size:18px}
+input,select,textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#25282e;color:var(--ink);outline:none}
+.searchbox input{padding-left:42px;height:46px;box-shadow:var(--shadow)}
+input:focus,select:focus,textarea:focus{border-color:#aeb4bd;box-shadow:0 0 0 3px rgba(196,200,206,.14)}
+.actions{display:flex;gap:9px;margin-bottom:17px}.btn{border:0;border-radius:12px;padding:12px 15px;font:700 14px system-ui;cursor:pointer}
+.primary{background:#c4c8ce;color:#17191d;flex:1}.primary:active{background:#e0e3e7}.secondary{background:#25282e;color:#e7e9ed;border:1px solid var(--line)}
+.list{display:grid;gap:11px}.car{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+.carhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.name{font-weight:800;font-size:16px}.year{font-size:12px;color:var(--muted);margin-top:3px}
+.price{font-size:20px;font-weight:850;color:#e0e3e7;white-space:nowrap}
+.details{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.pill{font-size:12px;color:#475467;background:#f1f4f7;border-radius:8px;padding:5px 8px}
+.cardfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
+.small{padding:7px 11px;border-radius:9px;font-size:12px}.edit{background:#343a42;color:#f0f2f5}.del{background:#452a2d;color:#ffaaaa}
+.empty{text-align:center;padding:35px 18px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:16px}
+.empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:5px}
+.note{font-size:11px;color:var(--muted);text-align:center;margin-top:18px}
+dialog{border:1px solid var(--line);border-radius:18px;padding:0;width:min(94vw,520px);box-shadow:0 20px 70px #000a;background:#1b1d22;color:var(--ink)}
+dialog::backdrop{background:#000b}.modalhead{padding:18px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modalhead h2{font-size:18px;margin:0}.close{border:0;background:#343840;color:#f2f3f5;border-radius:9px;padding:7px 10px;font-size:18px}
+form{padding:18px;display:grid;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;font-size:12px;font-weight:700;color:#475467;margin:0 0 5px 2px}
+.formbuttons{display:flex;gap:9px;margin-top:5px}.formbuttons button{flex:1}
+.tools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tools button{font-size:12px}.hidden{display:none!important}
+@media(max-width:420px){.price{font-size:18px}.car{padding:13px}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap brand"><div class="mark">🚗</div><div><h1>Flavinho Veículos</h1><div class="sub">CATÁLOGO DE ESTOQUE</div></div></div></header>
+<main>
+  <div class="topline"><strong>Veículos da loja</strong><span class="count" id="count">0 veículos</span></div>
+  <div class="searchbox"><span>⌕</span><input id="search" type="search" placeholder="Pesquisar Fox, Celta, ano, cor..." autocomplete="off"></div>
+  <div class="actions"><button class="btn primary" id="add">＋ Adicionar veículo</button></div>
+  <section class="list" id="list"></section>
+  <div class="tools">
+    <button class="btn secondary" id="export">Baixar backup</button>
+    <button class="btn secondary" id="importBtn">Restaurar backup</button>
+    <input id="importFile" type="file" accept="application/json" class="hidden">
+  </div>
+  <p class="note">Seus veículos ficam salvos neste navegador. Faça um backup de vez em quando.</p>
+</main>
+<dialog id="modal">
+ <div class="modalhead"><h2 id="modalTitle">Adicionar veículo</h2><button class="close" type="button" id="close">✕</button></div>
+ <form id="form">
+  <input type="hidden" id="carId">
+  <div class="field"><label for="model">Marca e modelo *</label><input id="model" required placeholder="Ex.: Volkswagen Fox 1.6"></div>
+  <div class="grid">
+   <div class="field"><label for="year">Ano</label><input id="year" inputmode="numeric" placeholder="2014"></div>
+   <div class="field"><label for="engine">Motor</label><input id="engine" placeholder="1.0, 1.6, 2.0"></div>
+   <div class="field"><label for="version">Versão</label><input id="version" placeholder="Completo"></div>
+   <div class="field"><label for="km">Quilometragem (KM)</label><input id="km" inputmode="numeric" placeholder="85000"></div>
+   <div class="field"><label for="color">Cor</label><input id="color" placeholder="Prata"></div>
+  </div>
+  <div class="field"><label for="price">Preço da loja (R$) *</label><input id="price" inputmode="decimal" required placeholder="38900"></div>
+  <div class="formbuttons"><button class="btn secondary" type="button" id="cancel">Cancelar</button><button class="btn primary" type="submit">Salvar veículo</button></div>
+ </form>
+</dialog>
+<script>
+const KEY='flavinho_veiculos_v1';
+let cars=[];
+try{cars=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(cars))cars=[]}catch(e){cars=[]}
+const $=id=>document.getElementById(id);
+const money=v=>{let n=Number(String(v).replace(/\./g,'').replace(',','.'));return Number.isFinite(n)?n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2}):String(v||'A combinar')};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(cars));
+function render(){
+ const q=$('search').value.trim().toLocaleLowerCase('pt-BR');
+ const found=cars.filter(c=>[c.model,c.engine,c.year,c.version,c.km,c.color,c.price].join(' ').toLocaleLowerCase('pt-BR').includes(q));
+ $('count').textContent=`${found.length} ${found.length===1?'veículo':'veículos'}`;
+ $('list').innerHTML='';
+ if(!found.length){$('list').innerHTML=`<div class="empty"><strong>${cars.length?'Nenhum veículo encontrado':'Seu catálogo está vazio'}</strong>${cars.length?'Tente pesquisar por outro nome ou ano.':'Toque em “Adicionar veículo” para cadastrar o primeiro carro.'}</div>`;return}
+ found.sort((a,b)=>a.model.localeCompare(b.model,'pt-BR'));
+ for(const c of found){
+  const el=document.createElement('article');el.className='car';
+  const head=document.createElement('div');head.className='carhead';
+  const left=document.createElement('div');const nm=document.createElement('div');nm.className='name';nm.textContent=c.model;
+  const yr=document.createElement('div');yr.className='year';yr.textContent=c.year?`Ano ${c.year}`:'Ano não informado';left.append(nm,yr);
+  const pr=document.createElement('div');pr.className='price';pr.textContent=money(c.price);head.append(left,pr);
+  const details=document.createElement('div');details.className='details';
+  [[c.engine,'Motor não informado'],[c.version,'Versão não informada'],[c.km?`${Number(c.km).toLocaleString('pt-BR')} km`:'KM não informado'],[c.color||'Cor não informada']].forEach(([v,f])=>{let s=document.createElement('span');s.className='pill';s.textContent=v||f;details.append(s)});
+  const foot=document.createElement('div');foot.className='cardfoot';
+  const edit=document.createElement('button');edit.className='btn small edit';edit.textContent='Editar';edit.onclick=()=>openForm(c.id);
+  const del=document.createElement('button');del.className='btn small del';del.textContent='Excluir';del.onclick=()=>{if(confirm(`Excluir ${c.model}?`)){cars=cars.filter(x=>x.id!==c.id);save();render()}};
+  foot.append(edit,del);el.append(head,details,foot);$('list').append(el);
+ }
+}
+function openForm(id){
+ $('form').reset();$('carId').value=id||'';
+ const c=cars.find(x=>x.id===id);
+ $('modalTitle').textContent=c?'Editar veículo':'Adicionar veículo';
+ if(c){['model','year','engine','version','km','color','price'].forEach(k=>$(k).value=c[k]||'')}
+ $('modal').showModal();$('model').focus();
+}
+$('add').onclick=()=>openForm();$('close').onclick=$('cancel').onclick=()=>$('modal').close();
+$('form').onsubmit=e=>{e.preventDefault();const id=$('carId').value;const c={id:id||String(Date.now()),model:$('model').value.trim(),engine:$('engine').value.trim(),year:$('year').value.trim(),version:$('version').value.trim(),km:$('km').value.trim(),color:$('color').value.trim(),price:$('price').value.trim()};if(id)cars=cars.map(x=>x.id===id?c:x);else cars.push(c);save();$('modal').close();$('search').value='';render()};
+$('search').addEventListener('input',render);
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(cars,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-flavinho-veiculos.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error();if(confirm('Restaurar este backup? Os veículos atuais serão substituídos.')){cars=data;save();render();alert('Backup restaurado!')}}catch(err){alert('Não foi possível ler esse arquivo de backup.')}e.target.value=''};
+render();
+</script>
+</body>
+</html>
